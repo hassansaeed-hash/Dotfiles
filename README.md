@@ -15,7 +15,7 @@ An Arch Linux desktop built on Hyprland, with a bar and popup windows written in
 
 | Keys            | Action             |
 |-----------------|--------------------|
-| `Super + T`     | Theme switcher     |
+| `Super + ALT + Space`     | Theme switcher     |
 | `Super + P`     | Prayer window      |
 | `Super + Y`     | YouTube downloader |
 | `Super + Space` | App launcher       |
