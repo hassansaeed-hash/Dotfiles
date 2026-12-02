@@ -27,7 +27,7 @@ In the theme switcher, press `1`-`9` to apply a theme, or `Enter` to apply the s
 Requires Arch Linux, an internet connection and a user with `sudo` access.
 
 ```bash
-git clone <your-repo-url> ~/Dotfiles
+git clone https://github.com/hassansaeed-hash/Dotfiles.git ~/Dotfiles
 cd ~/Dotfiles
 bash install.sh
 ```
@@ -56,6 +56,6 @@ Save your images in a `screenshots/` folder with these names.
 
 | Theme switcher | Launcher |
 |---|---|
-| ![Themes](screenshots/themes.png) | ![Launcher](screenshots/launcher.png) |
+| ![Themes](screenshots/switcher.png) | ![Launcher](screenshots/launcher.png) |
 
 ![Neovim and notifications](screenshots/neovim.png)
