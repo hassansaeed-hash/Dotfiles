@@ -58,4 +58,4 @@ Save your images in a `screenshots/` folder with these names.
 |---|---|
 | ![Themes](screenshots/switcher.png) | ![Launcher](screenshots/launcher.png) |
 
-![Neovim and notifications](screenshots/neovim.png)
+![Neovim and notifications](screenshots/nvim.png)
