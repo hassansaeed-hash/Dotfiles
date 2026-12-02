@@ -1,35 +1,55 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Ensure base-devel and git are installed
-sudo pacman -S --needed --noconfirm base-devel git go
+# Directory this script lives in, so the repo can be cloned anywhere
+DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# Create ~/.config if it does not exist and move into it
-mkdir -p "$HOME/.config"
-cd "$HOME/.config"
+if [[ $EUID -eq 0 ]]; then
+    echo "Run as a normal user, not root (makepkg refuses to run as root)." >&2
+    exit 1
+fi
 
-# Clone yay (skip cloning if the directory already exists)
-git clone https://aur.archlinux.org/yay.git
+# Update the system and get build tools
+sudo pacman -Syu --needed --noconfirm base-devel git go
 
-# Build and install yay
-cd "$HOME/.config/yay"
-makepkg -si
+# Install yay if it is missing
+if ! command -v yay >/dev/null 2>&1; then
+    BUILD_DIR="$(mktemp -d)"
+    git clone https://aur.archlinux.org/yay.git "$BUILD_DIR/yay"
+    (cd "$BUILD_DIR/yay" && makepkg -si --noconfirm)
+    rm -rf "$BUILD_DIR"
+fi
 
-# Install terminal
-yay -S --noconfirm tmux kitty quickshell nvim fastfectch zsh
+# Terminal
+yay -S --needed --noconfirm tmux kitty quickshell neovim fastfetch zsh
 
 # Hyprland
-yay -S --noconfirm hyprland xdg-user-dirs xdg-desktop-portal-hyprland
+yay -S --needed --noconfirm hyprland xdg-user-dirs xdg-desktop-portal-hyprland
 
 # Backend
-yay -S --noconfirm fzf zoxide eza bluetui wiremix impala
+yay -S --needed --noconfirm fzf zoxide eza bluetui wiremix impala yt-dlp ffmpeg btop mpv
 
 # Looks
-yay -S ttf-cascadia-mono-nerd ttf-jetbrains-mono-nerd
-yay -S nautilus capitaine-cursors papirus-icon-theme
+yay -S --needed --noconfirm ttf-cascadia-mono-nerd ttf-jetbrains-mono-nerd \
+    nautilus capitaine-cursors papirus-icon-theme
 
-# Set Up
-cp -r ~/Dotfiles/config/* ~/.config
+# Extras
+yay -S --needed --noconfirm polkit-gnome sddm hyprpicker hyprshot
 
-# Borring
-yay -S polkit-gnome sddm hyprpicker hyprshot
+# Copy configs, backing up any existing files that would be overwritten
+mkdir -p "$HOME/.config"
+cp -r --backup=numbered "$DOTFILES/config/." "$HOME/.config/"
+
+# Wallpaper folder
+mkdir -p "$HOME/Pics/Walls"
+
+# Login manager (takes effect on next boot)
+if [[ ! -e /etc/systemd/system/display-manager.service ]]; then
+    sudo systemctl enable sddm.service
+else
+    echo "A display manager is already enabled; leaving it unchanged."
+fi
+
+echo
+echo "Done. Put your wallpapers in: $HOME/Pics/Walls"
+echo "Then reboot and choose Hyprland at the login screen."
