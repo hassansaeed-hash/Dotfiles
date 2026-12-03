@@ -5,8 +5,8 @@ set -euo pipefail
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 if [[ $EUID -eq 0 ]]; then
-    echo "Run as a normal user, not root (makepkg refuses to run as root)." >&2
-    exit 1
+  echo "Run as a normal user, not root (makepkg refuses to run as root)." >&2
+  exit 1
 fi
 
 # Update the system and get build tools
@@ -14,10 +14,10 @@ sudo pacman -Syu --needed --noconfirm base-devel git go
 
 # Install yay if it is missing
 if ! command -v yay >/dev/null 2>&1; then
-    BUILD_DIR="$(mktemp -d)"
-    git clone https://aur.archlinux.org/yay.git "$BUILD_DIR/yay"
-    (cd "$BUILD_DIR/yay" && makepkg -si --noconfirm)
-    rm -rf "$BUILD_DIR"
+  BUILD_DIR="$(mktemp -d)"
+  git clone https://aur.archlinux.org/yay.git "$BUILD_DIR/yay"
+  (cd "$BUILD_DIR/yay" && makepkg -si --noconfirm)
+  rm -rf "$BUILD_DIR"
 fi
 
 # Terminal
@@ -27,11 +27,11 @@ yay -S --needed --noconfirm tmux kitty quickshell neovim fastfetch zsh
 yay -S --needed --noconfirm hyprland xdg-user-dirs xdg-desktop-portal-hyprland
 
 # Backend
-yay -S --needed --noconfirm fzf zoxide eza bluetui wiremix impala yt-dlp ffmpeg btop mpv
+yay -S --needed --noconfirm fzf zoxide eza bluetui wiremix impala yt-dlp ffmpeg btop mpv wl-clipboard cliphist
 
 # Looks
 yay -S --needed --noconfirm ttf-cascadia-mono-nerd ttf-jetbrains-mono-nerd \
-    nautilus capitaine-cursors papirus-icon-theme
+  nautilus capitaine-cursors papirus-icon-theme
 
 # Extras
 yay -S --needed --noconfirm polkit-gnome sddm hyprpicker hyprshot
@@ -45,9 +45,9 @@ mkdir -p "$HOME/Pics/Walls"
 
 # Login manager (takes effect on next boot)
 if [[ ! -e /etc/systemd/system/display-manager.service ]]; then
-    sudo systemctl enable sddm.service
+  sudo systemctl enable sddm.service
 else
-    echo "A display manager is already enabled; leaving it unchanged."
+  echo "A display manager is already enabled; leaving it unchanged."
 fi
 
 echo
