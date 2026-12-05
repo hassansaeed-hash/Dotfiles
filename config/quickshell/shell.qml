@@ -10,6 +10,7 @@ import qs.lock
 import qs.youtube
 import qs.wallpaper
 import qs.prayer
+import qs.brain
 
 ShellRoot {
     Bar {}
@@ -24,4 +25,5 @@ ShellRoot {
     WallpaperSwitcher {}
     YoutubeDownloader {}
     Prayer {}
+    BrainWidgets {}
 }

@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Notifications
 
 // Notification daemon + shared state. Replaces swaync/mako/dunst.
@@ -26,15 +27,28 @@ Singleton {
         popups = popups.filter(p => p !== n);
     }
 
-    function toggleCenter() {
-        if (centerOpen) {
-            centerOpen = false;
-        } else if (Date.now() - lastClosed > 350) {
+    function expirePopup(n) {
+        hidePopup(n);
+        if (n && n.transient) n.expire();
+    }
+
+    function openCenter() {
+        if (centerOpen) return;
+        if (Date.now() - lastClosed > 350) {
             // the cooldown stops the bar button re-opening it right after
             // an outside click has just closed it
             popups = [];
             centerOpen = true;
         }
+    }
+
+    function closeCenter() {
+        centerOpen = false;
+    }
+
+    function toggleCenter() {
+        if (centerOpen) closeCenter();
+        else openCenter();
     }
 
     function toggleDnd() {
@@ -52,6 +66,15 @@ Singleton {
 
     onCenterOpenChanged: if (!centerOpen) lastClosed = Date.now()
 
+    IpcHandler {
+        target: "notifications"
+        function toggle(): void    { root.toggleCenter(); }
+        function open(): void      { root.openCenter(); }
+        function close(): void     { root.closeCenter(); }
+        function clear(): void     { root.clearAll(); }
+        function toggleDnd(): void { root.toggleDnd(); }
+    }
+
     NotificationServer {
         id: server
         keepOnReload: true
@@ -64,7 +87,7 @@ Singleton {
             n.tracked = true;
             n.closed.connect(() => root.hidePopup(n));
             if (!root.dnd && !root.centerOpen)
-                root.popups = [n, ...root.popups].slice(0, 4);
+                root.popups = [n, ...root.popups.filter(p => p !== n)].slice(0, 4);
         }
     }
 }

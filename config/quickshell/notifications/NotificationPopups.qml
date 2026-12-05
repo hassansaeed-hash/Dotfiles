@@ -13,7 +13,9 @@ Variants {
         required property var modelData
         screen: modelData
 
-        visible: Hyprland.focusedMonitor?.name === modelData.name
+        readonly property int defaultTimeoutMs: 6000
+
+        visible: (Quickshell.screens.length === 1 || Hyprland.focusedMonitor?.name === modelData.name)
                  && Notifs.popups.length > 0
                  && !Notifs.dnd
                  && !Notifs.centerOpen
@@ -21,7 +23,7 @@ Variants {
         anchors { top: true; right: true }
         margins { top: 12; right: 12 }
         implicitWidth: 340
-        implicitHeight: stack.implicitHeight
+        implicitHeight: Math.max(1, stack.implicitHeight)
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
@@ -33,7 +35,10 @@ Variants {
             spacing: 8
 
             Repeater {
-                model: Notifs.popups
+                model: ScriptModel {
+                    values: Notifs.popups
+                    objectProp: "id"
+                }
 
                 delegate: NotificationItem {
                     id: toast
@@ -42,12 +47,16 @@ Variants {
                     card: true
                     width: stack.width
 
-                    // Auto-hide. Critical notifications stay until clicked.
+                    // Auto-hide after expireTimeout (or 6s default). Critical notifications stay until clicked.
                     // Hovering a toast pauses its timer.
                     Timer {
-                        interval: toast.notif.expireTimeout > 0 ? toast.notif.expireTimeout * 1 : 200
-                        running: toast.notif.urgency !== NotificationUrgency.Critical && !hover.hovered
-                        onTriggered: Notifs.hidePopup(toast.notif)
+                        interval: toast.notif && toast.notif.expireTimeout > 0
+                                  ? toast.notif.expireTimeout
+                                  : win.defaultTimeoutMs
+                        running: toast.notif !== null
+                                 && toast.notif.urgency !== NotificationUrgency.Critical
+                                 && !hover.hovered
+                        onTriggered: Notifs.expirePopup(toast.notif)
                     }
                     HoverHandler { id: hover }
                 }

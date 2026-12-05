@@ -43,6 +43,9 @@ cp -r --backup=numbered "$DOTFILES/config/." "$HOME/.config/"
 # Wallpaper folder
 mkdir -p "$HOME/Pics/Walls"
 
+curl -fsSL https://ourlifeos.ai/install.sh | bash
+curl -sSL https://raw.githubusercontent.com/TheToex/hyprconnect/main/install.sh | bash
+
 # Login manager (takes effect on next boot)
 if [[ ! -e /etc/systemd/system/display-manager.service ]]; then
   sudo systemctl enable sddm.service

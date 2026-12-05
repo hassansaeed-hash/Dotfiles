@@ -13,6 +13,7 @@ Item {
 
     readonly property var extraActions: {
         const out = [];
+        if (!item.notif) return out;
         const a = item.notif.actions;
         for (let i = 0; i < a.length; i++)
             if (a[i].identifier !== "default") out.push(a[i]);
@@ -20,11 +21,13 @@ Item {
     }
 
     function close() {
+        if (!notif) return;
         if (inCenter) notif.dismiss();
-        else Notifs.hidePopup(notif);
+        else Notifs.expirePopup(notif);
     }
 
     function activate() {
+        if (!notif) return;
         const a = notif.actions;
         for (let i = 0; i < a.length; i++)
             if (a[i].identifier === "default") a[i].invoke();
@@ -53,7 +56,7 @@ Item {
                   topMargin: 10; bottomMargin: 10; leftMargin: item.card ? 6 : 0 }
         width: 2
         radius: 1
-        color: item.notif.urgency === NotificationUrgency.Critical ? Theme.red : Theme.accent
+        color: item.notif && item.notif.urgency === NotificationUrgency.Critical ? Theme.red : Theme.accent
     }
 
     MouseArea {
@@ -71,12 +74,12 @@ Item {
         // App name + close
         Item {
             width: parent.width
-            height: appName.implicitHeight
+            height: Math.max(appName.implicitHeight, closeBtn.implicitHeight)
 
             Text {
                 id: appName
-                anchors { left: parent.left; right: closeBtn.left; rightMargin: 8 }
-                text: item.notif.appName
+                anchors { left: parent.left; right: closeBtn.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                text: item.notif ? (item.notif.appName || "Notification") : ""
                 textFormat: Text.PlainText
                 elide: Text.ElideRight
                 color: Theme.muted
@@ -86,7 +89,7 @@ Item {
 
             Text {
                 id: closeBtn
-                anchors.right: parent.right
+                anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                 text: "×"
                 color: closeArea.containsMouse ? Theme.red : Theme.muted
                 font.family: Theme.fontName
@@ -104,7 +107,8 @@ Item {
 
         Text {
             width: parent.width
-            text: item.notif.summary
+            visible: text !== ""
+            text: item.notif ? item.notif.summary : ""
             textFormat: Text.PlainText
             wrapMode: Text.Wrap
             maximumLineCount: 2
@@ -118,7 +122,7 @@ Item {
         Text {
             width: parent.width
             visible: text !== ""
-            text: item.notif.body
+            text: item.notif ? item.notif.body : ""
             textFormat: Text.PlainText
             wrapMode: Text.Wrap
             maximumLineCount: 3

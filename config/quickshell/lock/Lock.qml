@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -13,6 +14,18 @@ Scope {
     property string pw: ""            // what has been typed (shared by every monitor)
     property bool busy: false         // PAM is checking the password
     property string status: ""        // error text under the dots
+    property string wallpaperPath: "" // active wallpaper for blurred lock background
+
+    readonly property string wallStateFile: Quickshell.env("HOME") + "/.local/state/quickshell-wallpaper"
+
+    FileView {
+        id: wallFile
+        path: root.wallStateFile
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: root.wallpaperPath = wallFile.text().trim()
+        onLoadFailed: root.wallpaperPath = ""
+    }
 
     SystemClock {
         id: clock
@@ -76,6 +89,34 @@ Scope {
         // one surface is created per monitor
         WlSessionLockSurface {
             color: Theme.surface
+
+            Image {
+                id: wallBg
+                anchors.fill: parent
+                visible: false
+                source: root.wallpaperPath !== "" ? ("file://" + root.wallpaperPath) : ""
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                sourceSize.width: parent.width
+                sourceSize.height: parent.height
+            }
+
+            MultiEffect {
+                anchors.fill: parent
+                source: wallBg
+                visible: wallBg.status === Image.Ready
+                blurEnabled: true
+                blur: 1.0
+                blurMax: 64
+                blurMultiplier: 1.2
+                autoPaddingEnabled: false
+            }
+
+            Rectangle {
+                anchors.fill: parent
+                visible: wallBg.status === Image.Ready
+                color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.45)
+            }
 
             FocusScope {
                 anchors.fill: parent

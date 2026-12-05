@@ -12,7 +12,8 @@ Variants {
         required property var modelData
         screen: modelData
 
-        visible: Notifs.centerOpen && Hyprland.focusedMonitor?.name === modelData.name
+        visible: Notifs.centerOpen
+                 && (Quickshell.screens.length === 1 || Hyprland.focusedMonitor?.name === modelData.name)
 
         anchors { bottom: true; right: true }
         margins { bottom: Theme.barHeight + 8; right: 8 }
@@ -50,7 +51,10 @@ Variants {
             }
         }
 
+        onVisibleChanged: if (visible) focusScope.forceActiveFocus()
+
         FocusScope {
+            id: focusScope
             anchors.fill: parent
             focus: true
             Keys.onEscapePressed: Notifs.centerOpen = false
@@ -107,7 +111,10 @@ Variants {
                 anchors { left: parent.left; right: parent.right; top: header.bottom; bottom: parent.bottom
                           bottomMargin: 6 }
                 clip: true
-                model: Notifs.items
+                model: ScriptModel {
+                    values: Notifs.items
+                    objectProp: "id"
+                }
                 boundsBehavior: Flickable.StopAtBounds
 
                 delegate: NotificationItem {
